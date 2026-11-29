@@ -83,3 +83,18 @@ class PracticeSuite extends munit.FunSuite {
     assertEquals(easy.copy(position = 1900).press(60)._2, PracticeOutcome.ChordDone)
   }
 }
+
+class ControlKeysSuite extends munit.FunSuite {
+  test("the three lowest white keys together restart, two do not") {
+    assert(ControlKeys.isRestart(Set(21, 23, 24)))
+    assert(ControlKeys.isRestart(Set(21, 23, 24, 60)))
+    assert(!ControlKeys.isRestart(Set(21, 23)))
+    assert(!ControlKeys.isRestart(Set(23, 24, 60)))
+  }
+
+  test("the keys are controls only when the song does not play them") {
+    def song(pitch: Int) = Song(480, Vector(SongTrack(0, "t", Vector(SongNote(pitch, 0, 480, 0)))), 120, 4, 480)
+    assert(ControlKeys.available(song(60)))
+    assert(!ControlKeys.available(song(23)))
+  }
+}

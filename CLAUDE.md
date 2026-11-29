@@ -41,6 +41,7 @@ sbt dist && docker compose up -d     # serve dist/ on http://localhost:8080
 ```
 
 The only sbt project to address explicitly is `frontend`; the root aggregates it.
+- `shared.ControlKeys`: A0+B0+C1 held together restart the loop from the piano; they are never judged or sounded, and the gesture is off when the song uses those pitches.
 - Loop start: `shared.LoopStart.WaitForKey` holds each run (first start, Restart, every wrap) at its beginning until any key is played; that key only starts the run and is not judged.
 - Deployment: `.github/workflows/pages.yml` publishes `dist/` to GitHub Pages on every push to main (repo Settings > Pages > Source must be "GitHub Actions"). The site lives under `/piano-practice-app/`, so pages and assets must keep relative URLs.
 - Transport on the practice page: Listen mode (every shown track plays by itself over the whole song, nothing waits; the default on opening) and Practise mode (wait mode inside the loop). Space pauses and resumes, Left/Right seek a beat (Shift: a bar), Home goes to the loop start (none of them while a text field, list or slider has focus); songs opened from the gallery start paused, since the browser keeps audio silent until a key or click. Seeking: click the timeline strip, "Go to bar.beat", drag or wheel on the falling notes (Practise stays inside the loop). "Set loop start/end here" work while paused; dragging inside a loop on the strip slides it, "Previous"/"Next" move it by its own length (`LoopRange.shifted`).

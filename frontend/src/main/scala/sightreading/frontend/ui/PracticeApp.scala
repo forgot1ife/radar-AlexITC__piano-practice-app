@@ -14,7 +14,7 @@ import sightreading.frontend.audio.Synth
 import sightreading.frontend.input.{MidiInput, NoteEvent}
 import sightreading.frontend.library.Library
 import sightreading.frontend.system.ScreenWakeLock
-import sightreading.shared.{AutoPlay, Bars, Chord, EffectIntensity, EffectTheme, InputMode, LibraryScan, LoopRange, LoopStart, MidiFile, ParticleSystem, PitchEvent, Practice, PracticeOutcome, Repeats, SessionParams, SessionState, Song, SongNote, TrackMode}
+import sightreading.shared.{AutoPlay, Bars, Chord, ControlKeys, EffectIntensity, EffectTheme, InputMode, LibraryScan, LoopRange, LoopStart, MidiFile, ParticleSystem, PitchEvent, Practice, PracticeOutcome, Repeats, SessionParams, SessionState, Song, SongNote, TrackMode}
 
 /** Practice from a MIDI file: falling notes that wait for the right keys, played on a real piano over Web MIDI. */
 object PracticeApp {
@@ -241,7 +241,13 @@ object PracticeApp {
       applyLoop(LoopRange.shifted(r, direction * (r.end - r.start), song))
     }
 
+    val controlKeys = ControlKeys.available(song)
+
     def onNote(ev: NoteEvent): Unit = ev match {
+      case NoteEvent.On(pitch) if controlKeys && ControlKeys.Restart(pitch) =>
+        // Never judged or sounded: these keys only form the restart gesture.
+        held += pitch
+        if (ControlKeys.isRestart(held)) restart(true)
       case NoteEvent.On(pitch) =>
         wake.keyPressed(dom.window.performance.now())
         held += pitch
